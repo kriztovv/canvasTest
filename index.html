@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <canvas width="100vw" height="100vh"></canvas>
+    <script>
+      const canvas = document.querySelector("canvas");
+      const ctx = canvas.getContext("2d");
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      function draw(time) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        //console.log(canvas.width, canvas.height);
+        ctx.beginPath();
+        ctx.moveTo(500, 500);
+        ctx.lineTo(500 + Math.sin(time) * 100, 500 + Math.cos(time) * 100);
+        //console.log(Math.sin(time), Math.cos(time));
+        ctx.stroke();
+      }
+
+      for (let i = 0; i < 10000; i++) {
+        setTimeout(() => {
+          draw(i * -0.1);
+        }, 10 * i);
+      }
+    </script>
+  </body>
+</html>
