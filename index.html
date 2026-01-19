@@ -19,12 +19,69 @@
       window.addEventListener("resize", resizeCanvas);
       resizeCanvas();
 
+      let positions = Array.from({ length: 20 }, () =>
+        Array.from({ length: 20 }, () => [0, 0])
+      );
+
+      let angles = Array(20)
+        .fill()
+        .map(() => Array(20).fill());
+
+      positions[0][0][0] = canvas.width / 2;
+      positions[0][0][1] = canvas.height / 2;
+      angles[0][0] = 0;
+
+      function drawFractal(x, y, angle, length, depth, branches) {
+        if (depth === 0) return;
+
+        for (let i = 0; i < branches; i++) {
+          const branchAngle = angle + ((i - (branches - 1) / 2) * Math.PI) / 6;
+          const endX = x + Math.sin(branchAngle) * length;
+          const endY = y + Math.cos(branchAngle) * length;
+
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(endX, endY);
+          ctx.lineWidth = depth * depth * depth * depth * 0.0006;
+          ctx.lineCap = "round";
+
+          const t = Math.pow((15 - depth) / 15, 2);
+          const hue = 30 + t * (120 - 30);
+          const lightness = 30 + t * 10;
+          ctx.strokeStyle = `hsl(${hue}, 70%, ${lightness}%)`;
+          ctx.stroke();
+
+          setTimeout(() => {
+            drawFractal(
+              endX,
+              endY,
+              branchAngle + (Math.random() * 2 - 1) * 0.4,
+              length * 0.7 * (Math.random() + 0.5) * (1 - depth * 0.001),
+              depth - 1,
+              Math.round(Math.random() * 4)
+            );
+          }, 50);
+        }
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        drawFractal(canvas.width / 2, canvas.height / 1.2, Math.PI, 100, 15, 1);
+      }
+      setInterval(() => {
+        draw();
+      }, 1000);
+      /*
       function draw(time) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         //console.log(canvas.width, canvas.height);
         ctx.beginPath();
-        ctx.moveTo(500, 500);
-        ctx.lineTo(500 + Math.sin(time) * 100, 500 + Math.cos(time) * 100);
+        ctx.moveTo(canvas.width / 2, canvas.height / 2);
+        ctx.lineTo(
+          canvas.width / 2 + Math.sin(time) * 100,
+          canvas.height / 2 + Math.cos(time) * 100
+        );
         //console.log(Math.sin(time), Math.cos(time));
         ctx.stroke();
       }
@@ -33,7 +90,7 @@
         setTimeout(() => {
           draw(i * -0.1);
         }, 10 * i);
-      }
+      } */
     </script>
   </body>
 </html>
